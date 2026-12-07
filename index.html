@@ -244,6 +244,232 @@
       50% { transform: translateY(5px); }
     }
 
+    /* ================= ИНТЕРАКТИВНЫЕ КАРТОЧКИ НАШЕЙ ИСТОРИИ ================= */
+    .moments-section {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 40px 18px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .moments-heading {
+      text-align: center;
+      font-size: clamp(20px, 5vw, 26px);
+      font-weight: 700;
+      color: #ffd6eb;
+      letter-spacing: -0.01em;
+      margin-bottom: 4px;
+    }
+
+    .moments-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    @media (min-width: 640px) {
+      .moments-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .moment-card.wide-card {
+        grid-column: span 2;
+      }
+    }
+
+    .moment-card {
+      background: linear-gradient(155deg, rgba(24, 19, 44, 0.82), rgba(13, 11, 25, 0.92));
+      border: 1px solid rgba(255, 126, 179, 0.28);
+      border-radius: 22px;
+      padding: 20px 18px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42), inset 0 0 20px rgba(255, 126, 179, 0.04);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .moment-card:hover {
+      border-color: rgba(255, 126, 179, 0.52);
+      box-shadow: 0 14px 36px rgba(255, 71, 145, 0.14);
+    }
+
+    .card-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--warm-gold);
+    }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-top: 4px;
+      line-height: 1.3;
+    }
+
+    .card-desc {
+      font-size: 13.5px;
+      color: #cbd5e1;
+      line-height: 1.48;
+      margin-top: 6px;
+    }
+
+    /* Счётчик с 11 января */
+    .timer-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .timer-box {
+      background: rgba(10, 8, 20, 0.65);
+      border: 1px solid rgba(255, 209, 102, 0.25);
+      border-radius: 14px;
+      padding: 10px 4px;
+      text-align: center;
+    }
+
+    .timer-num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--warm-gold);
+      text-shadow: 0 0 12px rgba(255, 209, 102, 0.4);
+      line-height: 1.15;
+    }
+
+    .timer-unit {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Интерактив 2: «Глупый / Глупая» */
+    .silly-controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .silly-btn {
+      flex: 1;
+      min-width: 120px;
+      appearance: none;
+      border: 1px solid rgba(255, 126, 179, 0.45);
+      background: linear-gradient(135deg, rgba(255, 126, 179, 0.2), rgba(168, 85, 247, 0.16));
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 11px 14px;
+      border-radius: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.14s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .silly-btn:hover {
+      background: linear-gradient(135deg, rgba(255, 126, 179, 0.32), rgba(168, 85, 247, 0.26));
+      border-color: var(--rose-pink);
+    }
+
+    .silly-btn:active {
+      transform: scale(0.93);
+    }
+
+    .silly-output {
+      background: rgba(10, 8, 20, 0.6);
+      border: 1px dashed rgba(255, 126, 179, 0.35);
+      border-radius: 14px;
+      padding: 11px 13px;
+      font-size: 13.5px;
+      color: #ffd6e9;
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      transition: transform 0.25s ease;
+    }
+
+    .silly-output.bounce {
+      animation: pillPop 0.32s ease;
+    }
+
+    .silly-counter-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      padding: 0 2px;
+    }
+
+    /* Интерактив 3: Первые розы для Лизы */
+    .rose-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .rose-ascii-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.25;
+      color: #ff4d6d;
+      text-shadow: 0 0 12px rgba(255, 77, 109, 0.55);
+      background: rgba(10, 8, 20, 0.65);
+      border: 1px solid rgba(255, 77, 109, 0.3);
+      border-radius: 16px;
+      padding: 12px 18px;
+      text-align: center;
+      white-space: pre;
+      user-select: none;
+      transition: transform 0.25s ease;
+    }
+
+    .rose-action-btn {
+      width: 100%;
+      appearance: none;
+      border: 1px solid rgba(255, 77, 109, 0.6);
+      background: linear-gradient(135deg, rgba(225, 29, 72, 0.35), rgba(255, 126, 179, 0.22));
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 11px 16px;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(225, 29, 72, 0.22);
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .rose-action-btn:active {
+      transform: scale(0.95);
+    }
+
+    .rose-caption {
+      font-size: 13px;
+      color: #fecdd3;
+      text-align: center;
+      min-height: 20px;
+    }
+
     /* ================= СЕКЦИЯ 2: ПИСЬМО ДЛЯ ЛИЗЫ ПРИ ПРОКРУТКЕ ================= */
     .letter-section {
       position: relative;
@@ -251,7 +477,7 @@
       width: 100%;
       max-width: 660px;
       margin: 0 auto;
-      padding: 56px 22px 72px;
+      padding: 44px 22px 72px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -481,10 +707,88 @@
       <div id="flowerBody" class="compliment-body">Коснись любого бутона — внутри спрятан комплимент для тебя 🌸</div>
     </div>
 
-    <a href="#letterSection" class="scroll-cue">
+    <a href="#momentsSection" class="scroll-cue">
       <span>Листай вниз</span>
       <span class="scroll-arrow">↓</span>
     </a>
+  </section>
+
+  <!-- СЕКЦИЯ 1.5: ИНТЕРАКТИВНЫЕ ВОСПОМИНАНИЯ -->
+  <section class="moments-section" id="momentsSection">
+    <h2 class="moments-heading">Наши особенные детали ✨</h2>
+
+    <div class="moments-grid">
+      <!-- Карточка 1: 11 января — начало общения -->
+      <article class="moment-card wide-card">
+        <div>
+          <div class="card-tag">📅 11 января · Точка отсчёта</div>
+          <h3 class="card-title">День, когда мы начали общаться</h3>
+          <p class="card-desc">С 11 января каждый наш разговор, переписка и момент вместе стали частью чего-то по-настоящему тёплого и важного для меня.</p>
+        </div>
+        <div class="timer-grid" id="sinceJan11Timer">
+          <div class="timer-box">
+            <div class="timer-num" id="tDays">0</div>
+            <div class="timer-unit">дней</div>
+          </div>
+          <div class="timer-box">
+            <div class="timer-num" id="tHours">00</div>
+            <div class="timer-unit">часов</div>
+          </div>
+          <div class="timer-box">
+            <div class="timer-num" id="tMins">00</div>
+            <div class="timer-unit">минут</div>
+          </div>
+          <div class="timer-box">
+            <div class="timer-num" id="tSecs">00</div>
+            <div class="timer-unit">секунд</div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Карточка 2: Интерактив «Глупый / Глупая» -->
+      <article class="moment-card">
+        <div>
+          <div class="card-tag">💬 Наш личный словарь</div>
+          <h3 class="card-title">«Глупый» и «Глупая»</h3>
+          <p class="card-desc">Наши самые частые слова, в которых на самом деле спрятано больше нежности, чем в любых признаниях. Нажми на любое!</p>
+        </div>
+
+        <div class="silly-controls">
+          <button type="button" class="silly-btn" id="btnGlupiy">Глупый 😝</button>
+          <button type="button" class="silly-btn" id="btnGlupaya">Глупая 🥺</button>
+        </div>
+
+        <div class="silly-output" id="sillyOutput">
+          Нажми на слово, чтобы узнать его настоящий перевод ♥
+        </div>
+
+        <div class="silly-counter-row">
+          <span>Сказано «глупый»: <strong id="cntGlupiy" style="color:#ffd6eb;">0</strong></span>
+          <span>Сказано «глупая»: <strong id="cntGlupaya" style="color:#ffd166;">0</strong></span>
+        </div>
+      </article>
+
+      <!-- Карточка 3: Первый, кто подарил тебе розы -->
+      <article class="moment-card">
+        <div>
+          <div class="card-tag">🌹 Особенный момент</div>
+          <h3 class="card-title">Первый, кто подарил тебе розы</h3>
+          <p class="card-desc">Мне безумно приятно быть тем самым первым человеком, который подарил тебе розы. И я хочу, чтобы это было только начало.</p>
+        </div>
+
+        <div class="rose-stage">
+          <div class="rose-ascii-box" id="roseAsciiBox">   .-^-.
+  / @ @ \
+  \  V  /
+   '\|/'
+    \|/
+     |   🌹 <span id="roseCountLabel">1 роза для Лизы</span></div>
+
+          <button type="button" class="rose-action-btn" id="giveRoseBtn">Подарить ещё одну розу 🌹</button>
+          <div class="rose-caption" id="roseCaption">Первые розы в твоей жизни — от меня ♥</div>
+        </div>
+      </article>
+    </div>
   </section>
 
   <!-- СЕКЦИЯ 2: ПРОКРУЧИВАЕМОЕ ПИСЬМО С ПОСТРОЧНОЙ ПОДСВЕТКОЙ -->
@@ -578,7 +882,7 @@
           kind: 'rose',
           palette: ['#ff758f', '#ff4d6d', '#e01e5a', '#ffb3c1'],
           core: '#ffd166',
-          text: 'В тебе удивительным образом сочетаются нежность, красота и тепло'
+          text: 'Я первый, кто подарил тебе розы — и в каждой из них моё тепло для тебя 🌹'
         },
         {
           id: 3,
@@ -587,7 +891,7 @@
           kind: 'daisy',
           palette: ['#d8b4fe', '#c084fc', '#a855f7', '#f3e8ff'],
           core: '#fde047',
-          text: 'Рядом с тобой время летит незаметно, а на душе всегда спокойно'
+          text: 'С 11 января рядом с тобой время летит незаметно, а на душе всегда спокойно'
         },
         {
           id: 4,
@@ -605,7 +909,7 @@
           kind: 'peony',
           palette: ['#fda4af', '#fb7185', '#f43f5e', '#ffe4e6'],
           core: '#fef08a',
-          text: 'Твой смех и блеск в глазах — самое красивое, что можно увидеть'
+          text: 'Даже когда мы говорим друг другу «глупый» и «глупая», в этом столько любви ♥'
         },
         {
           id: 6,
@@ -1038,7 +1342,7 @@
           allCelebrated = true;
           setTimeout(function () {
             flowerLabelEl.textContent = 'Все 8 цветов раскрыты для Лизы ♥';
-            flowerBodyEl.textContent = 'Листай вниз — там тебя ждёт моё письмо ✨';
+            flowerBodyEl.textContent = 'Листай вниз — там тебя ждёт наша история и письмо ✨';
             triggerFullCelebration();
           }, 550);
         }
@@ -1148,7 +1452,6 @@
         var h = window.innerHeight || 640;
         fxCtx.clearRect(0, 0, w, h);
 
-        // Фоновые звёзды (всегда лёгкое мерцание, ярче в режиме звездопада)
         var starAlphaMult = starfallEnabled ? 0.85 : 0.32;
         for (var s = 0; s < bgStars.length; s++) {
           var st = bgStars[s];
@@ -1229,7 +1532,7 @@
         }
       }
 
-      // Пассивное отслеживание движения (не блокирует скролл на мобильных!)
+      // Пассивное отслеживание движения
       window.addEventListener('pointermove', function (e) {
         addTrailSpark(e.clientX, e.clientY);
       }, { passive: true });
@@ -1305,12 +1608,138 @@
         launchHeartShower(18, false);
       });
 
+      // ================= ИНТЕРАКТИВ 1: ТАЙМЕР С 11 ЯНВАРЯ =================
+      var nowInit = new Date();
+      var startYear = nowInit.getFullYear();
+      var startDate = new Date(startYear, 0, 11, 0, 0, 0);
+      if (nowInit < startDate) {
+        startDate = new Date(startYear - 1, 0, 11, 0, 0, 0);
+      }
+
+      var tDays = document.getElementById('tDays');
+      var tHours = document.getElementById('tHours');
+      var tMins = document.getElementById('tMins');
+      var tSecs = document.getElementById('tSecs');
+
+      function pad2(n) {
+        return n < 10 ? '0' + n : '' + n;
+      }
+
+      function updateSinceJan11() {
+        var now = new Date();
+        var diff = Math.max(0, now - startDate);
+        var totalSecs = Math.floor(diff / 1000);
+        var days = Math.floor(totalSecs / 86400);
+        var hours = Math.floor((totalSecs % 86400) / 3600);
+        var mins = Math.floor((totalSecs % 3600) / 60);
+        var secs = totalSecs % 60;
+
+        if (tDays) tDays.textContent = days;
+        if (tHours) tHours.textContent = pad2(hours);
+        if (tMins) tMins.textContent = pad2(mins);
+        if (tSecs) tSecs.textContent = pad2(secs);
+      }
+
+      updateSinceJan11();
+      setInterval(updateSinceJan11, 1000);
+
+      // ================= ИНТЕРАКТИВ 2: «ГЛУПЫЙ / ГЛУПАЯ» =================
+      var glupiyPhrases = [
+        'Перевод с языка Лизы: «Ты мой самый родной глупый, которого я обожаю» ♥',
+        'Когда ты говоришь «глупый», я всё равно слышу: «Мне с тобой так хорошо» ✨',
+        'Твой личный глупый всегда рядом, чтобы поднять тебе настроение 😝♥',
+        'Даже если я бываю гиперактивным глупым — я делаю всё ради твоей улыбки!'
+      ];
+
+      var glupayaPhrases = [
+        'Перевод с языка Вани: «Моя самая милая, нежная и любимая девочка» 🥺♥',
+        'Самая родная «глупая» во всём мире — и дороже тебя у меня никого нет ✨',
+        'Когда я называю тебя «глупая», в этом 100% нежности и 0% обиды 🌸',
+        'Моя любимая глупая, улыбнись прямо сейчас — тебе это очень идёт ♥'
+      ];
+
+      var countGlupiy = 0;
+      var countGlupaya = 0;
+      var sillyOutput = document.getElementById('sillyOutput');
+      var cntGlupiyEl = document.getElementById('cntGlupiy');
+      var cntGlupayaEl = document.getElementById('cntGlupaya');
+
+      function triggerSilly(type, btnEl) {
+        var rect = btnEl.getBoundingClientRect();
+        var cx = rect.left + rect.width / 2;
+        var cy = rect.top + rect.height / 2;
+
+        if (type === 'glupiy') {
+          countGlupiy++;
+          cntGlupiyEl.textContent = countGlupiy;
+          sillyOutput.textContent = glupiyPhrases[(countGlupiy - 1) % glupiyPhrases.length];
+          burstSparks(cx, cy, '#ff7eb3');
+        } else {
+          countGlupaya++;
+          cntGlupayaEl.textContent = countGlupaya;
+          sillyOutput.textContent = glupayaPhrases[(countGlupaya - 1) % glupayaPhrases.length];
+          burstSparks(cx, cy, '#ffd166');
+        }
+
+        sillyOutput.classList.remove('bounce');
+        void sillyOutput.offsetWidth;
+        sillyOutput.classList.add('bounce');
+      }
+
+      document.getElementById('btnGlupiy').addEventListener('click', function () {
+        triggerSilly('glupiy', this);
+      });
+
+      document.getElementById('btnGlupaya').addEventListener('click', function () {
+        triggerSilly('glupaya', this);
+      });
+
+      // ================= ИНТЕРАКТИВ 3: ПЕРВЫЕ РОЗЫ ДЛЯ ЛИЗЫ =================
+      var roseCount = 1;
+      var roseCaptions = [
+        'Первые розы в твоей жизни — от меня ♥',
+        'Пусть эти розы напоминают, как сильно я тебя ценю 🌹',
+        'Ещё одна роза в нашу копилку тёплых моментов ✨',
+        'Букет растёт — как и то, насколько ты мне дорога ♥',
+        'Для самой лучшей девушки — бесконечный букет алых роз 🌹'
+      ];
+
+      var roseCountLabel = document.getElementById('roseCountLabel');
+      var roseCaption = document.getElementById('roseCaption');
+      var roseAsciiBox = document.getElementById('roseAsciiBox');
+
+      function pluralRoses(n) {
+        var mod10 = n % 10;
+        var mod100 = n % 100;
+        if (mod10 === 1 && mod100 !== 11) return n + ' роза для Лизы';
+        if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return n + ' розы для Лизы';
+        return n + ' роз для Лизы';
+      }
+
+      document.getElementById('giveRoseBtn').addEventListener('click', function () {
+        roseCount++;
+        roseCountLabel.textContent = pluralRoses(roseCount);
+        roseCaption.textContent = roseCaptions[(roseCount - 1) % roseCaptions.length];
+
+        var rect = roseAsciiBox.getBoundingClientRect();
+        burstSparks(rect.left + rect.width / 2, rect.top + rect.height / 2, '#ff4d6d');
+
+        roseAsciiBox.style.transform = 'scale(1.04)';
+        setTimeout(function () {
+          roseAsciiBox.style.transform = 'scale(1)';
+        }, 180);
+
+        if (roseCount % 5 === 0) {
+          launchHeartShower(24, true);
+        }
+      });
+
       // Кнопка «Обнять в ответ ♥»
       var hugBtn = document.getElementById('hugBtn');
       var hugFeedback = document.getElementById('hugFeedback');
       var hugCount = 0;
 
-      hugBtn.addEventListener('click', function (e) {
+      hugBtn.addEventListener('click', function () {
         hugCount++;
         var rect = hugBtn.getBoundingClientRect();
         var cx = rect.left + rect.width / 2;
@@ -1331,7 +1760,6 @@
       var dividers = Array.prototype.slice.call(document.querySelectorAll('.ascii-divider'));
       var finaleBlock = document.getElementById('finaleBlock');
 
-      // Плавное появление элементов через IntersectionObserver
       if ('IntersectionObserver' in window) {
         var revealObserver = new IntersectionObserver(function (entries) {
           entries.forEach(function (entry) {
@@ -1348,13 +1776,11 @@
         dividers.forEach(function (el) { revealObserver.observe(el); });
         if (finaleBlock) revealObserver.observe(finaleBlock);
       } else {
-        // Фолбэк для старых браузеров
         storyLines.forEach(function (el) { el.classList.add('is-visible'); });
         dividers.forEach(function (el) { el.classList.add('is-visible'); });
         if (finaleBlock) finaleBlock.classList.add('is-visible');
       }
 
-      // Подсветка строки, которая сейчас ближе всего к центру экрана
       function updateActiveStoryLine() {
         var vh = window.innerHeight || document.documentElement.clientHeight || 640;
         var center = vh * 0.48;
