@@ -770,7 +770,10 @@
       transition: transform .65s cubic-bezier(.2,.8,.2,1), opacity .45s ease;
     }
     .envelope-paper.open {
-      transform: translateY(-12px) scale(1);
+      /* В открытом состоянии письмо должно быть поверх передней стенки конверта,
+         иначе она перекрывает строки текста на узких мобильных экранах. */
+      z-index: 5;
+      transform: translateY(-18px) scale(1.01);
       opacity: 1;
     }
     .envelope-paper .paper-label {
@@ -788,10 +791,12 @@
       background: linear-gradient(145deg,#c66b98,#87436f);
       clip-path: polygon(0 0,100% 0,50% 100%);
       transform-origin: top center;
+      backface-visibility: hidden;
       transition: transform .55s ease, opacity .4s ease;
       filter: drop-shadow(0 5px 5px rgba(0,0,0,.12));
     }
-    .envelope-flap.open { transform: rotateX(180deg); opacity: .3; }
+    /* Не оставляем полупрозрачный клапан поверх текста после открытия. */
+    .envelope-flap.open { transform: rotateX(180deg); opacity: 0; pointer-events: none; }
     .envelope-front {
       position: absolute; z-index: 2; top: 18px; left: 0; right: 0;
       height: 92px; border-radius: 0 0 16px 16px;
