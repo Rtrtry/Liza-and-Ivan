@@ -998,6 +998,7 @@ body:not(.locked) .hero-title{animation:titleIn 1.8s .25s cubic-bezier(.2,.8,.2,
     <div class="top-bar">
       <div id="counterBadge" class="badge-counter">Открыто цветов: 0 / 8 🌸</div>
       <div class="controls-row">
+        <button id="soundBtn" class="btn active-toggle" type="button" aria-pressed="true" title="Выключить звуки">🔊 Звук</button>
         <button id="starBtn" class="btn" type="button">🌠 Звездопад</button>
         <button id="resetBtn" class="btn" type="button">🌸 Заново</button>
       </div>
@@ -1219,7 +1220,7 @@ body:not(.locked) .hero-title{animation:titleIn 1.8s .25s cubic-bezier(.2,.8,.2,
       <div class="ascii-divider">· · ────── ✿ ────── · ·</div>
 
       <p class="story-line final-promise">
-        <span class="hl-pink">Хочу, чтобы мы всегда оставались друзьями.</span> <span class="hl-gold">Я тебя очень ценю, а ещё и люблю.</span>
+        <span class="hl-gold">Я тебя очень люблю и ценю, хочу быть с тобой всегда.</span>
       </p>
     </div>
 
@@ -1240,6 +1241,64 @@ body:not(.locked) .hero-title{animation:titleIn 1.8s .25s cubic-bezier(.2,.8,.2,
   <script>
     (function () {
       'use strict';
+
+      // ================= НЕЖНЫЕ ЗВУКОВЫЕ ЭФФЕКТЫ =================
+      // Звук запускается только после первого действия пользователя — так браузеры
+      // разрешают воспроизведение и не пугают неожиданным автозапуском.
+      var soundCtx = null;
+      var soundEnabled = true;
+      function getSoundContext() {
+        var AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return null;
+        if (!soundCtx) soundCtx = new AudioContextClass();
+        if (soundCtx.state === 'suspended') soundCtx.resume();
+        return soundCtx;
+      }
+      function playTone(freq, start, duration, volume, type) {
+        if (!soundEnabled) return;
+        var ctx = getSoundContext();
+        if (!ctx) return;
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = type || 'sine';
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + start);
+        gain.gain.setValueAtTime(0.0001, ctx.currentTime + start);
+        gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, volume || 0.035), ctx.currentTime + start + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + start + duration);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + start);
+        osc.stop(ctx.currentTime + start + duration + 0.03);
+      }
+      function playTapSound() {
+        playTone(660, 0, 0.12, 0.025);
+        playTone(880, 0.045, 0.18, 0.018);
+      }
+      function playIntroSound() {
+        // Небольшой восходящий хрустальный аккорд при раскрытии розы.
+        playTone(392, 0, 1.25, 0.045);
+        playTone(523.25, 0.16, 1.35, 0.038);
+        playTone(659.25, 0.34, 1.5, 0.034);
+        playTone(783.99, 0.62, 1.8, 0.026);
+        playTone(1046.5, 0.95, 2.0, 0.018);
+      }
+      function playRevealSound() {
+        playTone(523.25, 0, 0.55, 0.035);
+        playTone(659.25, 0.10, 0.65, 0.03);
+        playTone(783.99, 0.22, 0.8, 0.025);
+      }
+      function playFlowerSound() {
+        playTone(740, 0, 0.16, 0.03);
+        playTone(988, 0.07, 0.28, 0.022);
+      }
+      function playHugSound() {
+        playTone(440, 0, 0.22, 0.03);
+        playTone(554.37, 0.12, 0.32, 0.03);
+        playTone(659.25, 0.25, 0.5, 0.025);
+      }
+      document.addEventListener('click', function (e) {
+        var target = e.target && e.target.closest ? e.target.closest('button, a, .moment-card, .polaroid, .gallery-card') : null;
+        if (target && target.id !== 'openCard' && !target.disabled) playTapSound();
+      }, true);
 
       // ================= 1. ДАННЫЕ ASCII-БУКЕТА =================
       var COLS = 68;
@@ -1945,6 +2004,7 @@ body:not(.locked) .hero-title{animation:titleIn 1.8s .25s cubic-bezier(.2,.8,.2,
 
         var fl = getFlowerAtCanvasPoint(x, y);
         if (fl) {
+          playFlowerSound();
           selectFlower(fl, clientX, clientY);
         } else {
           burstSparks(clientX, clientY, '#ff7eb3');
@@ -1968,6 +2028,15 @@ body:not(.locked) .hero-title{animation:titleIn 1.8s .25s cubic-bezier(.2,.8,.2,
       }, { passive: true });
 
       // Кнопки управления
+      var soundBtn = document.getElementById('soundBtn');
+      soundBtn.addEventListener('click', function () {
+        soundEnabled = !soundEnabled;
+        soundBtn.classList.toggle('active-toggle', soundEnabled);
+        soundBtn.textContent = soundEnabled ? '🔊 Звук' : '🔇 Без звука';
+        soundBtn.setAttribute('aria-pressed', soundEnabled ? 'true' : 'false');
+        soundBtn.title = soundEnabled ? 'Выключить звуки' : 'Включить звуки';
+        if (soundEnabled) playTapSound();
+      });
       var starBtn = document.getElementById('starBtn');
       starBtn.addEventListener('click', function () {
         starfallEnabled = !starfallEnabled;
@@ -2130,6 +2199,7 @@ body:not(.locked) .hero-title{animation:titleIn 1.8s .25s cubic-bezier(.2,.8,.2,
       var hugCount = 0;
 
       hugBtn.addEventListener('click', function () {
+        playHugSound();
         hugCount++;
         var rect = hugBtn.getBoundingClientRect();
         var cx = rect.left + rect.width / 2;
@@ -2573,6 +2643,7 @@ body:not(.locked) .hero-title{animation:titleIn 1.8s .25s cubic-bezier(.2,.8,.2,
           cancelAnimationFrame(raf);
           if (skipped) rCtx.clearRect(0, 0, W, H);
           burstSparks(cx, cy, '#ffd166');
+          playRevealSound();
           launchHeartShower(24, true);
           introEl.classList.add('leaving');
           setTimeout(function () {
@@ -2596,6 +2667,7 @@ body:not(.locked) .hero-title{animation:titleIn 1.8s .25s cubic-bezier(.2,.8,.2,
       function openCard() {
         if (cardOpened) return;
         cardOpened = true;
+        playIntroSound();
         if (reduced) {
           introEl.classList.add('leaving');
           setTimeout(function () { document.body.classList.remove('locked'); growProgress = 0; isGrowing = true; }, 200);
