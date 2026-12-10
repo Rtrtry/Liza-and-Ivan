@@ -1023,6 +1023,28 @@ body:not(.locked) .hero-title{animation:titleIn 1.8s .25s cubic-bezier(.2,.8,.2,
 .hero-subtitle{line-height:1.45}
 @media (prefers-reduced-motion:reduce){.tap-hint{animation:none}}
 </style>
+<style>
+.gate{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 50% 40%,rgba(70,22,56,.95),rgba(7,6,13,.99) 72%);transition:opacity 1s ease,visibility 0s linear 1s;overflow:hidden}
+.gate.out{opacity:0;visibility:hidden;pointer-events:none}
+.gate-petal{position:absolute;top:-30px;color:rgba(255,126,179,.35);animation:gFall linear infinite;pointer-events:none}
+@keyframes gFall{to{transform:translate(var(--gx),110vh) rotate(360deg)}}
+.gate-card{position:relative;z-index:2;width:min(100%,380px);padding:28px 22px 22px;text-align:center;border-radius:26px;background:rgba(20,17,36,.78);border:1px solid rgba(255,126,179,.35);box-shadow:0 18px 60px rgba(0,0,0,.6),0 0 40px rgba(255,71,145,.15);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:transform .7s ease,opacity .7s ease,box-shadow .5s}
+.gate-lock{font-size:44px;display:inline-block;animation:gBob 2.4s ease-in-out infinite}
+@keyframes gBob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-6px) rotate(4deg)}}
+.gate-kick{margin-top:6px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#ff7eb3;font-weight:700}
+.gate-q{margin:10px 0 16px;font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(24px,7vw,30px);line-height:1.2;color:#fff}
+.gate-in{width:100%;padding:14px 16px;border-radius:16px;border:1.5px solid rgba(255,126,179,.4);background:rgba(7,6,13,.7);color:#fff;font-size:18px;text-align:center;outline:none;transition:border-color .3s,box-shadow .3s}
+.gate-in:focus{border-color:#ff7eb3;box-shadow:0 0 0 4px rgba(255,126,179,.18)}
+.gate-go{margin-top:12px;width:100%;padding:14px;border:0;border-radius:16px;font-size:17px;font-weight:700;color:#fff;cursor:pointer;background:linear-gradient(135deg,#ff4791,#ff7eb3);box-shadow:0 8px 24px rgba(255,71,145,.35)}
+.gate-go:active{transform:scale(.97)}
+.gate-msg{min-height:22px;margin-top:12px;font-size:14px;color:#ffd6e9}
+.gate-card.shake{animation:gShake .5s}
+@keyframes gShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-12px)}40%{transform:translateX(10px)}60%{transform:translateX(-8px)}80%{transform:translateX(5px)}}
+.gate-card.ok{box-shadow:0 0 70px rgba(255,209,102,.55),0 0 30px rgba(255,126,179,.6)}
+.gate-card.gone{transform:scale(1.25);opacity:0}
+.gate-fx{position:absolute;inset:0;z-index:3;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.gate-petal,.gate-lock{animation:none}}
+</style>
 </head>
 <body class="locked">
 
@@ -1031,6 +1053,21 @@ body:not(.locked) .hero-title{animation:titleIn 1.8s .25s cubic-bezier(.2,.8,.2,
   <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="read-progress" aria-hidden="true"><i></i></div>
   <canvas id="fxCanvas"></canvas>
+
+  <!-- ПАРОЛЬ -->
+  <div class="gate" id="gate" role="dialog" aria-label="Вопрос-пароль">
+    <div class="gate-card" id="gateCard">
+      <div class="gate-lock" id="gateLock">🔒</div>
+      <div class="gate-kick">Сначала проверка</div>
+      <p class="gate-q">Лиза, какие цветы я тебе подарил?</p>
+      <form id="gateForm" autocomplete="off">
+        <input class="gate-in" id="gateIn" type="text" placeholder="Напиши ответ…" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Ответ">
+        <button class="gate-go" type="submit">Открыть 🔓</button>
+      </form>
+      <div class="gate-msg" id="gateMsg" aria-live="polite"></div>
+    </div>
+    <canvas class="gate-fx" id="gateFx" aria-hidden="true"></canvas>
+  </div>
 
   <!-- Вступление -->
   <div class="intro" id="intro" role="dialog" aria-label="Открытка для Лизы">
@@ -3401,6 +3438,60 @@ body:not(.locked) .hero-title{animation:titleIn 1.8s .25s cubic-bezier(.2,.8,.2,
       document.body.style.overflow = prevOv;
     }
     requestAnimationFrame(function (n) { lastN = n; now0 = n; requestAnimationFrame(frame); });
+  }
+})();
+</script>
+<script>
+(function () {
+  var gate = document.getElementById('gate'); if (!gate) return;
+  var card = document.getElementById('gateCard'), inp = document.getElementById('gateIn'), msg = document.getElementById('gateMsg'), lock = document.getElementById('gateLock'), fxc = document.getElementById('gateFx');
+  var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches, wrong = 0, busy = false;
+  if (!reduced) for (var i = 0; i < 16; i++) {
+    var sp = document.createElement('span'); sp.className = 'gate-petal'; sp.textContent = ['✿', '❀', '✦'][i % 3];
+    sp.style.left = Math.random() * 100 + '%'; sp.style.fontSize = (12 + Math.random() * 18) + 'px';
+    sp.style.setProperty('--gx', (Math.random() * 160 - 80) + 'px'); sp.style.animationDuration = (9 + Math.random() * 9) + 's'; sp.style.animationDelay = (-Math.random() * 14) + 's';
+    gate.insertBefore(sp, card);
+  }
+  var prevOv = document.body.style.overflow; document.body.style.overflow = 'hidden';
+  setTimeout(function () { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 400);
+  function norm(t) { return t.toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я]/g, ''); }
+  function ok(t) { var n = norm(t); return n.indexOf('роз') !== -1 || n.indexOf('rose') !== -1; }
+  document.getElementById('gateForm').addEventListener('submit', function (e) {
+    e.preventDefault(); if (busy) return;
+    var v = inp.value; if (!norm(v)) { msg.textContent = 'Напиши хоть что-нибудь 😏'; return; }
+    if (ok(v)) return success();
+    wrong++; card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+    if (navigator.vibrate) navigator.vibrate([30, 40, 30]);
+    msg.textContent = wrong < 3 ? ['Хм, не угадала 🙈 Подумай ещё', 'Ну Лиза, вспоминай 😤', ''][wrong - 1] : 'Подсказка: начинается на «р», и ты их точно любишь 🌹';
+    inp.select();
+  });
+  function success() {
+    busy = true; inp.blur(); inp.disabled = true; card.classList.add('ok'); lock.textContent = '🔓'; msg.textContent = 'Верно! 🌹'; msg.style.color = '#ffe9a8';
+    if (navigator.vibrate) navigator.vibrate([20, 30, 60]);
+    if (reduced) { setTimeout(close, 700); return; }
+    var W = gate.clientWidth, H = gate.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, 2); fxc.width = W * dpr; fxc.height = H * dpr;
+    var c = fxc.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var cx = W / 2, cy = card.getBoundingClientRect().top + card.offsetHeight / 2, ps = [], t0 = performance.now(), flash = 0, fired = false;
+    for (var i = 0; i < 160; i++) { var a = Math.random() * 6.2832, v = 200 + Math.random() * 800; ps.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 250, r: Math.random() * 6, vr: (Math.random() - 0.5) * 10, s: 5 + Math.random() * 9, h: 335 + Math.random() * 25, l: 55 + Math.random() * 25 }); }
+    setTimeout(function () { card.classList.add('gone'); }, 900);
+    setTimeout(close, 2600);
+    var last = t0;
+    (function fr(n) {
+      var t = (n - t0) / 1000, dt = Math.min(0.05, (n - last) / 1000); last = n; c.clearRect(0, 0, W, H);
+      if (t > 0.9) {
+        if (!fired) { fired = true; flash = 1; }
+        ps.forEach(function (p) { p.vy += 700 * dt; p.vx *= 1 - dt * 0.6; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt;
+          c.save(); c.translate(p.x, p.y); c.rotate(p.r); c.globalAlpha = Math.max(0, 1 - (t - 0.9) / 1.6); c.fillStyle = 'hsl(' + p.h + ',90%,' + p.l + '%)';
+          c.beginPath(); c.ellipse(0, 0, p.s, p.s * 0.6, 0, 0, 6.2832); c.fill(); c.restore(); });
+        c.globalAlpha = 1;
+        if (flash > 0) { var g = c.createRadialGradient(cx, cy, 0, cx, cy, Math.max(W, H) * 0.7); g.addColorStop(0, 'rgba(255,235,245,' + flash * 0.9 + ')'); g.addColorStop(1, 'rgba(255,180,215,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H); flash -= dt * 1.8; }
+      }
+      if (t < 2.7) requestAnimationFrame(fr);
+    })(t0);
+  }
+  function close() {
+    gate.classList.add('out'); document.body.style.overflow = prevOv;
+    setTimeout(function () { if (gate.parentNode) gate.parentNode.removeChild(gate); }, 1300);
   }
 })();
 </script>
